@@ -1,0 +1,324 @@
+* { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
+      color: #253247;
+    }
+
+    .hidden { display: none !important; }
+
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 25px rgba(0,0,0,.10);
+    }
+
+    .login-card h2 {
+      text-align: center;
+      color: #174a78;
+      margin-top: 0;
+    }
+
+    input, select, button { font: inherit; }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #ccd5df;
+      border-radius: 6px;
+      margin-top: 6px;
+      background: white;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 13px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .primary { background: #1769aa; color: white; }
+    .success { background: #16834b; color: white; }
+    .danger { background: #b93838; color: white; }
+    .secondary { background: #e7edf4; color: #253247; }
+
+    .full {
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .error {
+      color: #c62828;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .success-message {
+      color: #16834b;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    header {
+      background: #174a78;
+      color: white;
+      padding: 15px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h2 { margin: 0; font-size: 19px; }
+    .user-info { font-size: 13px; }
+
+    nav {
+      background: white;
+      padding: 10px 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 5px rgba(0,0,0,.06);
+    }
+
+    nav button {
+      background: #e9eef5;
+      color: #24415e;
+    }
+
+    nav button.active {
+      background: #1769aa;
+      color: white;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 22px auto;
+      padding: 0 15px 35px;
+    }
+
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      margin-bottom: 20px;
+    }
+
+    .panel h3 {
+      margin-top: 0;
+      color: #174a78;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 15px;
+    }
+
+    .filter-row label { margin-top: 0; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 15px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 650px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid #dce3eb;
+      padding: 9px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #eaf1f8;
+      color: #174a78;
+    }
+
+    .target-group {
+      border: 1px solid #dce3eb;
+      border-radius: 9px;
+      margin: 18px 0;
+      overflow: hidden;
+      background: white;
+    }
+
+    .target-group-heading {
+      background: #edf3f8;
+      padding: 13px 15px;
+      font-weight: bold;
+      color: #174a78;
+    }
+
+    .total-row td {
+      background: #eaf5ee;
+      font-weight: bold;
+      color: #145b35;
+    }
+
+    .report-card {
+      border: 1px solid #dce3eb;
+      border-radius: 9px;
+      margin: 15px 0;
+      overflow: hidden;
+      background: white;
+    }
+
+    .report-heading {
+      background: #edf3f8;
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-weight: bold;
+    }
+
+    .report-body { padding: 15px; }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .analysis-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid #e1e7ee;
+      border-radius: 7px;
+      padding: 10px;
+      min-height: 65px;
+    }
+
+    .analysis-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .analysis-content { min-width: 0; }
+
+    .analysis-name {
+      font-weight: bold;
+      font-size: 13px;
+      color: #354a60;
+    }
+
+    .analysis-value {
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 5px;
+      color: #172e46;
+    }
+
+    .analysis-value input {
+      width: 150px;
+      max-width: 100%;
+      padding: 7px;
+      margin: 0;
+      border: 1px solid #9aafc3;
+      border-radius: 5px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #172e46;
+      background: #fff;
+    }
+
+    .analysis-percent {
+      font-size: 13px;
+      font-weight: bold;
+      color: #16834b;
+      margin-top: 5px;
+    }
+.vaccine-warning {
+  color: #d00000;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 8px;
+  direction: rtl;
+  text-align: left;
+  line-height: 1.7;
+}
+    .wastage-percentage {
+      background: #f0faf4;
+      border-color: #b8dfc8;
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 15px;
+      background: #fff0d4;
+      color: #875800;
+    }
+
+    .status.done {
+      background: #dff5e8;
+      color: #126c3c;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 25px;
+      color: #78899a;
+    }
+
+    @media(max-width: 750px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+
+      header { align-items: flex-start; }
+
+      .panel { padding: 14px; }
+    }

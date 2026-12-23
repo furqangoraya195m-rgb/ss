@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174a78">
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <h2>AIC & UCMO Management System</h2>
+
+    <label>Username</label>
+    <input id="username" placeholder="Enter username">
+
+    <label>PIN</label>
+    <input id="pin" type="password" placeholder="Enter PIN">
+
+    <button class="primary full" id="loginButton"
+      onclick="loginUser()">Login</button>
+
+    <div id="loginError" class="error"></div>
+  </div>
+</div>
+
+
+<!-- APPLICATION -->
+
+<div id="appPage" class="hidden">
+
+  <header>
+    <h2>AIC & UCMO Management System</h2>
+
+    <div class="user-info">
+      <span id="userDisplay"></span>
+      <button class="secondary" onclick="downloadAllData()">Download</button>
+      <button class="success" onclick="uploadAllData()">Upload</button>
+      &nbsp;
+      <button class="danger" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+  <div id="syncStatus" style="padding:8px 20px;background:#fff;color:#174a78;font-size:13px;"></div>
+
+  <nav>
+    <button class="active" onclick="showTab('targets', this)">
+      Target Management
+    </button>
+
+    <button onclick="showTab('analysis', this)">
+      Report Analysis
+    </button>
+
+    <button onclick="showTab('final', this)">
+      Final Reports
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- TARGET MANAGEMENT -->
+
+    <section id="targetsTab">
+      <div class="panel">
+        <h3>Target Management</h3>
+
+        <div style="max-width:350px;">
+          <label>Select Day</label>
+          <select id="targetDay" onchange="loadAllTargets()">
+            <option value="">Select Day</option>
+          </select>
+        </div>
+
+        <div id="targetMessage"></div>
+        <div id="targetsTable"></div>
+      </div>
+    </section>
+
+
+    <!-- REPORT ANALYSIS -->
+
+    <section id="analysisTab" class="hidden">
+
+      <div class="panel">
+        <h3>Report Analysis</h3>
+
+        <div class="filter-row">
+          <div>
+            <label>Day</label>
+            <select id="analysisDay">
+              <option value="">All Days</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Team</label>
+            <select id="analysisTeam">
+              <option value="">All Teams</option>
+            </select>
+          </div>
+
+          <div>
+            <button class="primary full" onclick="loadReports()">
+              Load Reports
+            </button>
+          </div>
+        </div>
+
+        <div id="analysisMessage"></div>
+        <div id="reportsContainer"></div>
+      </div>
+
+    </section>
+
+
+    <!-- FINAL REPORTS -->
+
+    <section id="finalTab" class="hidden">
+
+      <div class="panel">
+        <h3>Final Reports</h3>
+
+        <div class="filter-row">
+          <div>
+            <label>Select Day</label>
+            <select id="finalDay" onchange="loadFinalReports()">
+              <option value="">All Days</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Report Grouping</label>
+            <input id="finalGrouping" readonly
+              value="Team Wise / AIC Wise">
+          </div>
+
+          <div>
+            <button class="primary full" onclick="loadFinalReports()">
+              View Final Reports
+            </button>
+          </div>
+        </div>
+
+        <div id="generateButtonArea" class="action-row"></div>
+        <div id="finalMessage"></div>
+        <div id="finalTable"></div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));}</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "AIC & UCMO Management System",
+  "short_name": "AIC UCMO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f9",
+  "theme_color": "#174a78",
+  "icons": []
+}
