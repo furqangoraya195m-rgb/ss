@@ -82,32 +82,135 @@ function dbAll() {
   }));
 }
 function cacheKey(functionName,args) { return 'call:' + functionName + ':' + JSON.stringify((args||[]).slice(1)); }
+
 function serverCall(functionName, args, success, failure) {
-  const ok=success || function(){}; const bad=failure || showError;
-  const key=cacheKey(functionName,args);
-  const send=async()=>{
-    if (!API_URL) throw new Error('API_URL is not configured in config.js.');
-    const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'call',functionName,args})});
-    const payload=await response.json();
-    if (!payload.success) throw new Error(payload.error || 'Server request failed.');
-    await dbPut(key,payload.data);
+  const ok = success || function(){};
+  const bad = failure || showError;
+  const key = cacheKey(functionName, args);
+
+  // Login and logout must contact the server.
+  const isAuth = functionName === 'login' || functionName === 'logout';
+
+  async function requestServer() {
+    if (!API_URL) {
+      throw new Error('API_URL is not configured in config.js.');
+    }
+
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({
+        action:'call',
+        functionName,
+        args
+      })
+    });
+
+    const payload = await response.json();
+
+    if (!payload.success) {
+      throw new Error(payload.error || 'Server request failed.');
+    }
+
     return payload.data;
-  };
-  send().then(ok).catch(async err=>{
-    // Offline: cached reads remain available. Analysis writes are queued for Upload.
+  }
+
+  (async function() {
     try {
-      if (functionName==='saveAnalysis') {
-        const queue=(await dbGet('pending:analysis')) || [];
-        queue.push({functionName,args}); await dbPut('pending:analysis',queue);
-        ok({success:true,analysed:false,message:'Saved on this device. Press Upload when internet is available.'});
+
+      // SAVE ANALYSIS: Local DB first, no automatic Sheets upload.
+      if (functionName === 'saveAnalysis') {
+
+        const queue = (await dbGet('pending:analysis')) || [];
+
+        queue.push({
+          functionName,
+          args,
+          queuedAt: new Date().toISOString()
+        });
+
+        await dbPut('pending:analysis', queue);
+
+        // Update cached reports with locally edited values.
+        const all = await dbAll();
+
+        for (const entry of all) {
+          if (
+            !entry.key.startsWith('call:getReports:') ||
+            !Array.isArray(entry.value)
+          ) continue;
+
+          const reports = entry.value.map(report => {
+            if (String(report.timestamp) !== String(args[1])) {
+              return report;
+            }
+
+            const updated = JSON.parse(JSON.stringify(report));
+            const checked = args[2] || [];
+            const edited = args[3] || {};
+
+            updated.fields = (updated.fields || []).map(field => ({
+              ...field,
+              value: Object.prototype.hasOwnProperty.call(
+                edited, field.name
+              ) ? edited[field.name] : field.value,
+              checked: checked.includes(field.name)
+            }));
+
+            updated.analysed = false;
+            return updated;
+          });
+
+          await dbPut(entry.key, reports);
+        }
+
+        ok({
+          success: true,
+          analysed: false,
+          message: 'Saved locally. Press Upload to sync with Google Sheets.'
+        });
+
         return;
       }
-      const cached=await dbGet(key);
-      if (cached !== null) { ok(cached); return; }
-    } catch (_) {}
-    bad(err);
-  });
+
+      // All normal data reads: Local DB first.
+      if (!isAuth) {
+        const cached = await dbGet(key);
+
+        if (cached !== null) {
+          ok(cached);
+          return;
+        }
+      }
+
+      // If no local copy exists, fetch once and save it locally.
+      const data = await requestServer();
+
+      if (!isAuth) {
+        await dbPut(key, data);
+      }
+
+      ok(data);
+
+    } catch (error) {
+
+      // If server fails, use the existing local copy.
+      if (!isAuth) {
+        try {
+          const cached = await dbGet(key);
+
+          if (cached !== null) {
+            ok(cached);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      bad(error);
+    }
+  })();
 }
+
 
 async function downloadAllData() {
   if (!API_URL) return alert('Please set API_URL in config.js first.');
